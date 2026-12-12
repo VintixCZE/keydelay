@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "keydelay",
+  "version": "${version}",
+  "name": "Key Delay",
+  "description": "Adds a configurable delay between pressing a key and the game reacting to it. Configure it from Mod Menu.",
+  "authors": ["you"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.example.keydelay.KeyDelayClient"],
+    "modmenu": ["com.example.keydelay.KeyDelayModMenu"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
+}
