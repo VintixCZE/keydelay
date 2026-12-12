@@ -38,6 +38,8 @@ import java.util.Map;
 public class KeyDelayClient implements ClientModInitializer {
     private final Map<KeyMapping, Tracked> tracked = new IdentityHashMap<>();
     private boolean screenWasOpen = true;
+    private static boolean debug = false;
+    private int debugTicks = 0;
 
     private record PhysKey(boolean mouse, int code) {
         boolean isDown(long window) {
@@ -82,12 +84,38 @@ public class KeyDelayClient implements ClientModInitializer {
                         .then(ClientCommandManager.literal("list")
                                 .executes(ctx -> listDelays(ctx.getSource())))
                         .then(ClientCommandManager.literal("clear")
-                                .executes(ctx -> clearDelays(ctx.getSource())))));
+                                .executes(ctx -> clearDelays(ctx.getSource())))
+                        .then(ClientCommandManager.literal("debug")
+                                .executes(ctx -> {
+                                    debug = !debug;
+                                    ctx.getSource().sendFeedback(Component.literal(
+                                            "Key Delay debug " + (debug ? "ON (prints once per second)" : "OFF")));
+                                    return 1;
+                                }))));
     }
 
     // ---- per-tick logic -------------------------------------------------
 
+    private void debugReport(Minecraft mc) {
+        long window = GLFW.glfwGetCurrentContext();
+        StringBuilder sb = new StringBuilder("[keydelay] ctx=").append(window != 0L)
+                .append(" screen=").append(mc.screen == null ? "none" : mc.screen.getClass().getSimpleName())
+                .append(" tracked=").append(tracked.size())
+                .append(" entries=").append(KeyDelayConfig.ENTRIES.size())
+                .append(" | jump=").append(mc.options.keyJump.saveString())
+                .append(" delay(jump)=").append(KeyDelayConfig.delayFor(mc.options.keyJump.saveString()));
+        for (Map.Entry<KeyMapping, Tracked> e : tracked.entrySet()) {
+            Tracked t = e.getValue();
+            sb.append(" | ").append(e.getKey().getName())
+                    .append(" phys=").append(t.last)
+                    .append(" applied=").append(t.applied)
+                    .append(" queued=").append(t.queue.size());
+        }
+        mc.gui.getChat().addMessage(Component.literal(sb.toString()));
+    }
+
     private void onTick(Minecraft mc) {
+        if (debug && ++debugTicks % 20 == 0) debugReport(mc);
         if (mc.player == null || mc.screen != null) {
             tracked.clear();
             screenWasOpen = true;
