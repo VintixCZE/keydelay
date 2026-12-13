@@ -59,7 +59,9 @@ public final class KeyDelayConfig {
     }
 
     public static String displayName(String keyString) {
-        String n = keyString.startsWith("key.keyboard.") ? keyString.substring("key.keyboard.".length()) : keyString;
+        String n = keyString;
+        if (n.startsWith("key.keyboard.")) n = n.substring("key.keyboard.".length());
+        else if (n.startsWith("key.mouse.")) n = "mouse " + n.substring("key.mouse.".length());
         return n.replace('.', ' ').toUpperCase();
     }
 
