@@ -9,6 +9,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Remove any non-ASCII or invisible bytes from project files
+        run: |
+          find . -type f \( -name '*.gradle' -o -name '*.properties' -o -name '*.json' -o -name '*.java' \) -not -path './.git/*' \
+            -exec perl -pi -e 's/[^\x09\x0A\x0D\x20-\x7E]//g' {} +
+          head -c 8 settings.gradle | od -c
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
